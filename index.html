@@ -175,16 +175,16 @@ const questions=[
     ["把匿名的谢意悄悄夹进书里","把可能送错的纸条当成小插曲","把一句留座的谢意送回人群","停下来听听一句谢谢带来的暖意"]
   ],
   [
-    "半熟的晚饭",
-    "饭做到一半停电了，窗外却能看见星星。你选？",
-    "先拌个凉菜，来电直接开饭。",
-    "啃根黄瓜，今晚就叫即兴冷盘。",
-    "马上喊邻居一起认那颗亮星。",
-    "搬椅子到窗边，自己看会儿天。",
-    [{"f":1},{},{"t":-1,"p":1},{"p":-1}],
-    "意外留出的空当",
-    "如果多出这二十分钟，你最愿意把它留给什么？",
-    ["把停电的晚餐先变成一道凉菜","给停电时的黄瓜取名即兴冷盘","叫邻居一起认窗外的星星","借停电的空当独自看一会儿天"]
+    "第 100 天",
+    "连画了 99 天，今晚没灵感，打卡提醒响了。你会？",
+    "趁困意还在，画个打哈欠的小人。",
+    "问问自己：我想画，还是想凑个整？",
+    "停在 99 也挺好，睡觉去。",
+    "换个目标：每周留一张自己喜欢的画。",
+    [{"t":-1},{"f":-1},{},{"f":1}],
+    "坚持一件事的理由",
+    "如果软件从来不显示天数，明天你还想画什么？",
+    ["把第 100 天的困意画成一个哈欠","问自己惦记的是画画还是那个整数","安心让打卡停在第 99 天","用每周一张喜欢的画代替连续打卡"]
   ]
 ];
 const profiles=[
@@ -291,10 +291,14 @@ const $=s=>document.querySelector(s);
 const axisNames={f:['理解感受','调整处境'],p:['独自梳理','与人一起'],t:['当下回应','留出间隔']};
 const tags=id=>[axisNames.f[id>>2],axisNames.p[(id>>1)&1],axisNames.t[id&1]];
 const key = 'inner-tone-quiz-card';
-const bankRevision = 6;
+const bankRevision = 7;
 let answers = Array(questions.length).fill(null), index = 0, finished = false;
 try {
   let saved = JSON.parse(sessionStorage.getItem(key) ?? 'null');
+  if (saved?.bankRevision === 6 && Array.isArray(saved.a) && saved.a.length === 15) {
+    saved = {...saved, a:[...saved.a.slice(0,14),null], done:false,
+             i:saved.done ? 14 : saved.i, bankRevision};
+  }
   if (!saved) {
     const recent = JSON.parse(sessionStorage.getItem('inner-tone-quiz-12') ?? 'null');
     const older = JSON.parse(sessionStorage.getItem('inner-tone-quiz-15') ?? 'null');
@@ -303,7 +307,8 @@ try {
     } else if (older?.bankRevision === 4 && older.a?.length === 15) {
       const oldOrder=[0,1,2,3,4,6,8,9,10,11,13,14,5,7,12];
       const a=oldOrder.map(i=>older.a[i]);
-      saved = {a,i:a.includes(null)?a.indexOf(null):14,done:older.done,bankRevision};
+      a[14]=null;
+      saved = {a,i:a.indexOf(null),done:false,bankRevision};
     }
   }
   if (saved?.bankRevision === bankRevision && Array.isArray(saved.a) &&
